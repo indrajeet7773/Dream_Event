@@ -1,0 +1,191 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Event - Dream Events</title>
+
+    <!-- Internal CSS -->
+    <style>
+        /* Reset & Font */
+        * { margin:0; padding:0; box-sizing:border-box; font-family: 'Poppins', sans-serif; }
+        body { background: #e0f7f5; color: #333; line-height:1.6; }
+
+        /* Header */
+        header { display:flex; justify-content:space-between; align-items:center; padding:20px 50px; background:#006d77; box-shadow:0 2px 10px rgba(0,0,0,0.2); position:sticky; top:0; z-index:1000; }
+        .logo { display:flex; align-items:center; }
+        .logo img { width:60px; height:60px; margin-right:15px; border-radius:50%; border:2px solid #ff6b6b; }
+        .logo h1 { font-size:1.8rem; color:#ff6b6b; font-weight:700; }
+        nav a { margin-left:30px; text-decoration:none; color:#fdfcdc; font-weight:600; transition:0.3s; }
+        nav a:hover { color:#ff6b6b; }
+
+        /* Booking Form Section */
+        .booking-form-section { max-width:600px; margin:80px auto; background:#fff; padding:40px; border-radius:20px; box-shadow:0 8px 20px rgba(0,0,0,0.15); text-align:center; }
+        .booking-form-section h2 { font-size:2rem; margin-bottom:30px; color:#008891; }
+        .booking-form-section form { display:flex; flex-direction:column; gap:20px; text-align:left; }
+        .booking-form-section input, .booking-form-section select, .booking-form-section textarea { width:100%; padding:12px 15px; border-radius:10px; border:1px solid #ccc; font-size:1rem; }
+        .booking-form-section button { background:#ff6b6b; color:#fff; padding:15px 30px; border:none; border-radius:50px; font-weight:600; cursor:pointer; transition:0.3s; }
+        .booking-form-section button:hover { background:#ff3b3b; transform:scale(1.05); }
+        .booking-form-section p { color:#333; }
+
+        /* Form Styling */
+        .booking-form-section label { 
+            font-weight: 600;
+            margin-bottom: 5px;
+            display: block;
+            color: #006d77;
+        }
+        
+        /* Price Information */
+        .price-info {
+            background: #e8f5e8;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .price-info h3 {
+            color: #2e7d32;
+            margin-bottom: 10px;
+        }
+        
+        .price-details {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 10px;
+        }
+        
+        .price-item {
+            text-align: center;
+        }
+        
+        .price-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #ff6b6b;
+        }
+        
+        /* Footer */
+        footer { background:#006d77; color:#fdfcdc; text-align:center; padding:20px 0; margin-top:50px; }
+
+        /* Responsive */
+        @media(max-width:768px) { 
+            header { flex-direction:column; gap:10px; } 
+            .booking-form-section { margin:50px 20px; padding:30px; }
+            .price-details { flex-direction: column; gap: 10px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="logo">
+            <img src="{% static 'events/img/logo.png' %}" alt="Dream Events Logo">
+            <h1>Dream Events</h1>
+        </div>
+        <nav>
+            <a href="{% url 'home' %}">Home</a>
+            <a href="{% url 'past_events' %}">Past Events</a>
+            <a href="{% url 'my_bookings' %}">My Bookings</a>
+            <a href="{% url 'logout' %}">Logout</a>
+        </nav>
+    </header>
+
+    <!-- Booking Form Section -->
+    <section class="booking-form-section">
+        <h2>Book Your Event: {{ event.name }}</h2>
+
+        <!-- Price Information -->
+        <div class="price-info">
+            <h3>Pricing Information</h3>
+            <div class="price-details">
+                <div class="price-item">
+                    <div>Full Price</div>
+                    <div class="price-value">₹{{ event.price }}</div>
+                </div>
+                <div class="price-item">
+                    <div>50% Advance</div>
+                    <div class="price-value">₹{{ event.advance_price }}</div>
+                </div>
+            </div>
+            <p style="margin-top: 10px; font-size: 0.9rem; color: #555;">
+                * 50% advance required for booking confirmation
+            </p>
+        </div>
+
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                <div style="background: #ffebee; color: #c62828; padding: 10px; border-radius: 5px; margin-bottom: 15px;">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% if booking_exists %}
+            <p>You already have a booking for this event. <a href="{% url 'my_bookings' %}">Check My Bookings</a></p>
+        {% else %}
+            <form method="post" id="bookingForm">
+                {% csrf_token %}
+                
+                <!-- Manual form rendering to avoid duplication -->
+                <div>
+                    <label for="id_event_date">Event Date:</label>
+                    {{ form.event_date }}
+                </div>
+                
+                <div>
+                    <label for="id_location">Location:</label>
+                    {{ form.location }}
+                </div>
+                
+                <div>
+                    <label for="id_guests">Number of Guests:</label>
+                    {{ form.guests }}
+                </div>
+                
+                <div>
+                    <label for="id_advance_paid">Advance Paid:</label>
+                    {{ form.advance_paid }}
+                </div>
+                
+                <div>
+                    <label for="id_special_requests">Special Requests:</label>
+                    {{ form.special_requests }}
+                </div>
+                
+                <button type="submit">Book Now</button>
+            </form>
+        {% endif %}
+    </section>
+
+    <!-- Internal JS -->
+    <script>
+        const form = document.getElementById('bookingForm');
+        if(form){
+            form.addEventListener('submit', function(e){
+                const advanceRadios = document.getElementsByName('advance_paid');
+                let selected = '';
+                for(let radio of advanceRadios){
+                    if(radio.checked){
+                        selected = radio.value;
+                    }
+                }
+                if(selected === 'True'){
+                    alert('Please pay 50% advance (₹{{ event.advance_price }}) in Cash to Admin. Booking will be confirmed after admin approval.');
+                } else {
+                    alert('You chose to pay later. Booking will be confirmed once advance is received.');
+                }
+            });
+        }
+    </script>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2025 Dream Events. All rights reserved.</p>
+    </footer>
+</body>
+</html>

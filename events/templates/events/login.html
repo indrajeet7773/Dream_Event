@@ -1,0 +1,226 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login - Dream Events</title>
+
+<style>
+/* Reset & Font */
+* { 
+    margin:0; 
+    padding:0; 
+    box-sizing:border-box; 
+    font-family: 'Poppins', sans-serif; 
+}
+body { 
+    background: #e0f7f5; 
+    color: #333; 
+    line-height:1.6; 
+}
+
+/* Header */
+header { 
+    display:flex; 
+    justify-content:space-between; 
+    align-items:center; 
+    padding:20px 50px; 
+    background:#006d77; 
+    box-shadow:0 2px 10px rgba(0,0,0,0.2); 
+    position:sticky; 
+    top:0; 
+    z-index:1000; 
+}
+.logo { 
+    display:flex; 
+    align-items:center; 
+}
+.logo img { 
+    width:60px; 
+    height:60px; 
+    margin-right:15px; 
+    border-radius:50%; 
+    border:2px solid #ff6b6b; 
+}
+.logo h1 { 
+    font-size:1.8rem; 
+    color:#ff6b6b; 
+    font-weight:700; 
+}
+nav a { 
+    margin-left:30px; 
+    text-decoration:none; 
+    color:#fdfcdc; 
+    font-weight:600; 
+    transition:0.3s; 
+}
+nav a:hover { 
+    color:#ff6b6b; 
+}
+
+/* Auth Section */
+.auth-section { 
+    max-width:400px; 
+    margin:100px auto; 
+    background:#fff; 
+    padding:40px; 
+    border-radius:20px; 
+    box-shadow:0 8px 25px rgba(0,0,0,0.2); 
+    text-align:center; 
+}
+.auth-section h2 { 
+    font-size:2rem; 
+    margin-bottom:30px; 
+    color:#008891; 
+}
+.auth-section form { 
+    display:flex; 
+    flex-direction:column; 
+}
+.auth-section label { 
+    text-align:left; 
+    font-weight:600; 
+    margin-bottom:5px; 
+    color:#006d77; 
+}
+.auth-section input { 
+    padding:12px 15px; 
+    margin-bottom:20px; 
+    border-radius:10px; 
+    border:1px solid #ccc; 
+    font-size:1rem; 
+    width:100%;
+}
+.auth-section button { 
+    background:#ff6b6b; 
+    color:#fff; 
+    padding:12px; 
+    border:none; 
+    border-radius:50px; 
+    font-size:1rem; 
+    font-weight:600; 
+    cursor:pointer; 
+    transition:0.3s; 
+    width:100%;
+}
+.auth-section button:hover { 
+    background:#ff4757; 
+    transform:scale(1.05); 
+}
+.auth-section p { 
+    margin-top:15px; 
+    font-size:0.95rem; 
+    color:#333; 
+}
+.auth-section p a { 
+    color:#006d77; 
+    font-weight:600; 
+    text-decoration:none; 
+    transition:0.3s; 
+}
+.auth-section p a:hover { 
+    color:#ff6b6b; 
+}
+
+/* Error Messages */
+.error-message {
+    color: #ff4757;
+    background: #ffecec;
+    padding: 10px 15px;
+    border-radius: 5px;
+    margin-bottom: 20px;
+    text-align: left;
+    border-left: 4px solid #ff4757;
+}
+
+/* Footer */
+footer { 
+    background:#006d77; 
+    color:#fdfcdc; 
+    text-align:center; 
+    padding:20px 0; 
+    margin-top:50px; 
+}
+
+/* Responsive */
+@media(max-width:480px) { 
+    header { 
+        flex-direction:column; 
+        gap:10px; 
+    } 
+    .auth-section { 
+        margin:50px 20px; 
+        padding:30px; 
+    }
+}
+</style>
+</head>
+<body>
+<header>
+    <div class="logo">
+        <img src="{% static 'events/img/logo.png' %}" alt="Dream Events Logo">
+        <h1>Dream Events</h1>
+    </div>
+    <nav>
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'signup' %}">Sign Up</a>
+    </nav>
+</header>
+
+<section class="auth-section">
+    <h2>Login</h2>
+    
+    <!-- Display form errors -->
+    {% if form.errors %}
+    <div class="error-message">
+        <p>Invalid username or password. Please try again.</p>
+    </div>
+    {% endif %}
+    
+    <!-- Display messages (like signup success) -->
+    {% if messages %}
+        {% for message in messages %}
+        <div class="{% if message.tags %}{{ message.tags }}{% endif %}" style="margin-bottom:20px;">
+            <p style="color:{% if message.tags == 'error' %}#ff4757{% else %}#008891{% endif %}">
+                {{ message }}
+            </p>
+        </div>
+        {% endfor %}
+    {% endif %}
+    
+    <form method="post" id="loginForm">
+        {% csrf_token %}
+        
+        <label for="id_username">Username</label>
+        <input type="text" name="username" id="id_username" required autofocus>
+        
+        <label for="id_password">Password</label>
+        <input type="password" name="password" id="id_password" required>
+        
+        <button type="submit">Login</button>
+    </form>
+    
+    <p>Don't have an account? <a href="{% url 'signup' %}">Sign Up</a></p>
+</section>
+
+<footer>
+    <p>&copy; 2025 Dream Events. All rights reserved.</p>
+</footer>
+
+<script>
+document.getElementById('loginForm').addEventListener('submit', function(e) {
+    var username = document.getElementById('id_username').value;
+    var password = document.getElementById('id_password').value;
+    
+    if(username.trim() === '' || password.trim() === '') {
+        alert('Please fill in both username and password fields!');
+        e.preventDefault();
+        return false;
+    }
+    
+    return true;
+});
+</script>
+</body>
+</html>

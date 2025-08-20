@@ -1,0 +1,216 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign Up - Dream Events</title>
+
+<style>
+/* Reset & Font */
+* { margin:0; padding:0; box-sizing:border-box; font-family: 'Poppins', sans-serif; }
+body { background: #e0f7f5; color: #333; line-height:1.6; }
+
+/* Header */
+header { 
+    display:flex; 
+    justify-content:space-between; 
+    align-items:center; 
+    padding:20px 50px; 
+    background:#006d77; 
+    box-shadow:0 2px 10px rgba(0,0,0,0.2); 
+    position:sticky; 
+    top:0; 
+    z-index:1000; 
+}
+.logo { 
+    display:flex; 
+    align-items:center; 
+}
+.logo img { 
+    width:60px; 
+    height:60px; 
+    margin-right:15px; 
+    border-radius:50%; 
+    border:2px solid #ff6b6b; 
+}
+.logo h1 { 
+    font-size:1.8rem; 
+    color:#ff6b6b; 
+    font-weight:700; 
+}
+nav a { 
+    margin-left:30px; 
+    text-decoration:none; 
+    color:#fdfcdc; 
+    font-weight:600; 
+    transition:0.3s; 
+}
+nav a:hover { 
+    color:#ff6b6b; 
+}
+
+/* Auth Section */
+.auth-section { 
+    max-width:400px; 
+    margin:100px auto; 
+    background:#fff; 
+    padding:40px; 
+    border-radius:20px; 
+    box-shadow:0 8px 25px rgba(0,0,0,0.2); 
+    text-align:center; 
+}
+.auth-section h2 { 
+    font-size:2rem; 
+    margin-bottom:30px; 
+    color:#008891; 
+}
+.auth-section form { 
+    display:flex; 
+    flex-direction:column; 
+}
+.auth-section input { 
+    padding:12px 15px; 
+    margin-bottom:10px; 
+    border-radius:10px; 
+    border:1px solid #ccc; 
+    font-size:1rem; 
+}
+.auth-section button { 
+    background:#ff6b6b; 
+    color:#fff; 
+    padding:12px; 
+    border:none; 
+    border-radius:50px; 
+    font-size:1rem; 
+    font-weight:600; 
+    cursor:pointer; 
+    transition:0.3s; 
+    margin-top:10px;
+}
+.auth-section button:hover { 
+    background:#ff4757; 
+    transform:scale(1.05); 
+}
+.auth-section p { 
+    margin-top:15px; 
+    font-size:0.95rem; 
+    color:#333; 
+}
+.auth-section p a { 
+    color:#006d77; 
+    font-weight:600; 
+    text-decoration:none; 
+    transition:0.3s; 
+}
+.auth-section p a:hover { 
+    color:#ff6b6b; 
+}
+
+/* Error Messages */
+.errorlist { 
+    color: #ff4757; 
+    list-style: none;
+    margin-bottom: 15px;
+    font-size: 0.9rem;
+    text-align: left;
+    padding-left: 5px;
+}
+
+.password-help {
+    font-size: 0.8rem;
+    color: #666;
+    margin-top: -10px;
+    margin-bottom: 15px;
+    text-align: left;
+}
+
+/* Footer */
+footer { 
+    background:#006d77; 
+    color:#fdfcdc; 
+    text-align:center; 
+    padding:20px 0; 
+    margin-top:50px; 
+}
+
+/* Responsive */
+@media(max-width:480px) { 
+    header { flex-direction:column; gap:10px; } 
+    .auth-section { margin:50px 20px; padding:30px; }
+}
+</style>
+</head>
+<body>
+<header>
+    <div class="logo">
+        <img src="{% static 'events/img/logo.png' %}" alt="Dream Events Logo">
+        <h1>Dream Events</h1>
+    </div>
+    <nav>
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'login' %}">Login</a>
+    </nav>
+</header>
+
+<section class="auth-section">
+    <h2>Sign Up</h2>
+    
+    {% if form.errors %}
+    <ul class="errorlist">
+        {% for field in form %}
+            {% for error in field.errors %}
+                <li>{{ error }}</li>
+            {% endfor %}
+        {% endfor %}
+    </ul>
+    {% endif %}
+    
+    <form method="post" id="signupForm">
+        {% csrf_token %}
+        
+        <label for="id_username">Username</label>
+        {{ form.username }}
+        
+        <label for="id_email">Email</label>
+        {{ form.email }}
+        
+        <label for="id_password1">Password</label>
+        {{ form.password1 }}
+        <p class="password-help">Password must be at least 8 characters long.</p>
+        
+        <label for="id_password2">Re-enter Password</label>
+        {{ form.password2 }}
+        
+        <button type="submit">Sign Up</button>
+    </form>
+    
+    <p>Already have an account? <a href="{% url 'login' %}">Login Here</a></p>
+</section>
+
+<footer>
+    <p>&copy; 2025 Dream Events. All rights reserved.</p>
+</footer>
+
+<script>
+document.getElementById('signupForm').addEventListener('submit', function(e) {
+    var password1 = document.getElementById('id_password1').value;
+    var password2 = document.getElementById('id_password2').value;
+    
+    if(password1.length < 8) {
+        alert('Password must be at least 8 characters long!');
+        e.preventDefault();
+        return false;
+    }
+    
+    if(password1 !== password2) {
+        alert('Passwords do not match!');
+        e.preventDefault();
+        return false;
+    }
+    
+    return true;
+});
+</script>
+</body>
+</html>

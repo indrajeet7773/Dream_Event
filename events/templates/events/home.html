@@ -1,0 +1,169 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dream Events</title>
+
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family: 'Poppins', sans-serif; }
+        body { background: #f0f4f8; color: #333; line-height:1.6; }
+
+        header {
+            display:flex; justify-content:space-between; align-items:center;
+            padding:20px 50px; background:#006d77; box-shadow:0 2px 10px rgba(0,0,0,0.2);
+            position:sticky; top:0; z-index:1000;
+        }
+        .logo { display:flex; align-items:center; }
+        .logo img { width:60px; height:60px; margin-right:15px; border-radius:50%; border:2px solid #ff6b6b; }
+        .logo h1 { font-size:1.8rem; color:#ff6b6b; font-weight:700; }
+        nav a { margin-left:30px; text-decoration:none; color:#fdfcdc; font-weight:600; transition:0.3s; }
+        nav a:hover { color:#ff6b6b; }
+
+        .hero {
+            text-align:center; padding:120px 20px;
+            background: url("{% static 'events/img/bgimg.jpg' %}") no-repeat center center/cover;
+            color:#fff; 
+        }
+        .hero h2 { font-size:3rem; margin-bottom:20px; text-shadow:2px 2px 4px rgba(0,0,0,0.5);}
+        .hero p { font-size:1.2rem; margin-bottom:30px; text-shadow:1px 1px 3px rgba(0,0,0,0.5);}
+        .btn {
+            background:#ff6b6b; color:#fff; padding:15px 30px; text-decoration:none;
+            border-radius:50px; font-weight:600; transition:0.3s;
+        }
+        .btn:hover { background:#ff4757; transform:scale(1.05); }
+
+        .featured-events { padding:60px 20px; text-align:center; }
+        .featured-events h2 { font-size:2.5rem; margin-bottom:40px; color:#008891; }
+        .event-cards { display:flex; flex-wrap:wrap; justify-content:center; gap:30px; }
+        .card {
+            background:#fff; width:300px; border-radius:15px; overflow:hidden;
+            box-shadow:0 5px 15px rgba(0,0,0,0.1); transition:0.3s;
+        }
+        .card img { width:100%; height:200px; object-fit:cover; }
+        .card h3 { margin:15px 0 10px; color:#ff6b6b; }
+        .card p { padding:0 15px 15px; color:#555; }
+        .card a { display:inline-block; margin:0 15px 15px; padding:10px 20px; background:#ff6b6b; color:#fff; border-radius:30px; text-decoration:none; transition:0.3s; }
+        .card:hover { transform:translateY(-10px); box-shadow:0 10px 20px rgba(0,0,0,0.2); }
+        .card a:hover { background:#ff4757; }
+
+        .upcoming-events { padding:60px 20px; text-align:center; background:#fff; }
+        .upcoming-events h2 { font-size:2.5rem; margin-bottom:40px; color:#008891; }
+        .event-list { display:flex; flex-wrap:wrap; justify-content:center; gap:30px; }
+        .event-card { 
+            background:#f1f1f1; width:280px; border-radius:15px; overflow:hidden; 
+            box-shadow:0 5px 15px rgba(0,0,0,0.1); transition:0.3s; 
+        }
+        .event-card img { width:100%; height:180px; object-fit:cover; }
+        .event-card h3 { margin:15px 0 10px; color:#ff6b6b; }
+        .event-card p { padding:0 15px 10px; color:#555; }
+        .event-price {
+            background: #ff6b6b;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin: 10px auto;
+            display: inline-block;
+        }
+        .event-card a { 
+            display:inline-block; margin:0 15px 15px; padding:10px 20px; 
+            background:#006d77; color:#fff; border-radius:30px; text-decoration:none; transition:0.3s; 
+        }
+        .event-card:hover { transform:translateY(-10px); box-shadow:0 10px 20px rgba(0,0,0,0.2); }
+        .event-card a:hover { background:#008891; }
+
+        footer { background:#006d77; color:#fdfcdc; text-align:center; padding:20px 0; margin-top:50px; }
+
+        @media(max-width:768px) { 
+            .event-cards, .event-list { flex-direction:column; align-items:center; } 
+            header { flex-direction:column; gap:10px; } 
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="logo">
+            <img src="{% static 'events/img/logo.png' %}" alt="Logo">
+            <h1>Dream Events</h1>
+        </div>
+        <nav>
+            <a href="{% url 'home' %}">Home</a>
+            <a href="{% url 'past_events' %}">Past Events</a>
+            {% if user.is_authenticated %}
+                <span style="color:#fdfcdc; margin-left:20px;">Welcome, {{ user.username }}</span>
+                <a href="{% url 'logout' %}">Logout</a>
+                <a href="{% url 'my_bookings' %}">My Bookings</a>
+            {% else %}
+                <a href="{% url 'login' %}">Login</a>
+                <a href="{% url 'signup' %}">Signup</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <h2>Make Your Events Memorable!</h2>
+        <p>Wedding, Diwali, Birthday or Any Special Function – We Decorate it Perfectly</p>
+        {% if user.is_authenticated %}
+            <a href="#upcoming-events" class="btn">Book Your Event</a>
+        {% else %}
+            <a href="{% url 'login' %}" class="btn">Login to Book</a>
+        {% endif %}
+    </section>
+
+    <!-- Featured Templates -->
+    <section class="featured-events" id="events">
+        <h2>Our Templates</h2>
+        <div class="event-cards">
+            <div class="card">
+                <img src="{% static 'events/img/wedding.png' %}" alt="wedding">
+                <h3>Wedding</h3>
+                <p>Perfect decoration for your dream wedding.</p>
+                <div class="event-price">Starting from ₹30,000</div>
+            </div>
+            <div class="card">
+                <img src="{% static 'events/img/diwali.jpg' %}" alt="Diwali">
+                <h3>Diwali</h3>
+                <p>Bright and beautiful Diwali event decoration.</p>
+                <div class="event-price">Starting from ₹20,000</div>
+            </div>
+            <div class="card">
+                <img src="{% static 'events/img/birth.webp' %}" alt="birth">
+                <h3>Other Functions</h3>
+                <p>Birthday, Anniversary, Corporate Events & More.</p>
+                <div class="event-price">Starting from ₹15,000</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Upcoming Events -->
+    <section class="upcoming-events" id="upcoming-events">
+        <h2>Upcoming Events</h2>
+        <div class="event-list">
+            {% for event in events %}
+            <div class="event-card">
+                <img src="{{ event.image.url }}" alt="{{ event.name }}">
+                <h3>{{ event.name }}</h3>
+                <p>{{ event.description }}</p>
+                <p><strong>Location:</strong> {{ event.location }}</p>
+                <div class="event-price">Price: ₹{{ event.price }}</div>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'book_event' event.id %}">Book Now</a>
+                {% else %}
+                    <a href="{% url 'login' %}">Login to Book</a>
+                {% endif %}
+            </div>
+            {% empty %}
+                <p>No upcoming events available.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2025 Dream Events. All rights reserved.</p>
+    </footer>
+</body>
+</html>

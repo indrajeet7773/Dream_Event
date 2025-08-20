@@ -1,0 +1,279 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Bookings - Dream Events</title>
+
+    <!-- Internal CSS -->
+    <style>
+        /* Reset & Font */
+        * { margin:0; padding:0; box-sizing:border-box; font-family: 'Poppins', sans-serif; }
+        body { background: #e0f7f5; color: #333; line-height:1.6; }
+
+        /* Header */
+        header { display:flex; justify-content:space-between; align-items:center; padding:20px 50px; background:#006d77; box-shadow:0 2px 10px rgba(0,0,0,0.2); position:sticky; top:0; z-index:1000; }
+        .logo { display:flex; align-items:center; }
+        .logo img { width:60px; height:60px; margin-right:15px; border-radius:50%; border:2px solid #ff6b6b; }
+        .logo h1 { font-size:1.8rem; color:#ff6b6b; font-weight:700; }
+        nav a { margin-left:30px; text-decoration:none; color:#fdfcdc; font-weight:600; transition:0.3s; }
+        nav a:hover { color:#ff6b6b; }
+
+        /* My Bookings Section */
+        .my-bookings { max-width:1200px; margin:80px auto; background:#fff; padding:40px; border-radius:20px; box-shadow:0 8px 20px rgba(0,0,0,0.15); }
+        .my-bookings h2 { font-size:2rem; margin-bottom:30px; color:#008891; text-align:center; }
+        .my-bookings table { width:100%; border-collapse:collapse; }
+        .my-bookings th, .my-bookings td { border:1px solid #ccc; padding:12px 15px; text-align:center; }
+        .my-bookings th { background:#006d77; color:#fdfcdc; font-weight:600; }
+        .my-bookings tr:nth-child(even) { background:#f1f1f1; }
+        .my-bookings p { text-align:center; color:#333; font-size:1.1rem; }
+        
+        /* Status Indicators */
+        .status-yes { color: #2ecc71; font-weight: bold; }
+        .status-no { color: #e74c3c; font-weight: bold; }
+        .status-pending { color: #f39c12; font-weight: bold; }
+        
+        /* Cancel Button */
+        .cancel-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+        
+        .cancel-btn:hover {
+            background: #c0392b;
+        }
+        
+        .cancel-btn:disabled {
+            background: #95a5a6;
+            cursor: not-allowed;
+        }
+        
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            width: 400px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .modal-buttons {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .modal-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        .confirm-btn {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .cancel-modal-btn {
+            background: #7f8c8d;
+            color: white;
+        }
+
+        /* Footer */
+        footer { background:#006d77; color:#fdfcdc; text-align:center; padding:20px 0; margin-top:50px; }
+
+        /* Responsive */
+        @media(max-width:768px) { 
+            header { flex-direction:column; gap:10px; } 
+            .my-bookings { margin:50px 20px; padding:30px; }
+            .my-bookings table, .my-bookings th, .my-bookings td { font-size:0.9rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="logo">
+            <img src="{% static 'events/img/logo.png' %}" alt="Dream Events Logo">
+            <h1>Dream Events</h1>
+        </div>
+        <nav>
+            <a href="{% url 'home' %}">Home</a>
+            <a href="{% url 'past_events' %}">Past Events</a>
+            <a href="{% url 'logout' %}">Logout</a>
+        </nav>
+    </header>
+
+    <!-- My Bookings Section -->
+    <section class="my-bookings">
+        <h2>My Bookings</h2>
+
+        {% if bookings %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Event Name</th>
+                        <th>Date</th>
+                        <th>Location</th>
+                        <th>Advance Paid</th>
+                        <th>Approved</th>
+                        <th>Full Paid</th>
+                        <th>Completed</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for booking in bookings %}
+                    <tr>
+                        <td>{{ booking.event.name }}</td>
+                        <td>{{ booking.event_date }}</td>
+                        <td>{{ booking.location }}</td>
+                        <td class="{% if booking.advance_paid %}status-yes{% else %}status-no{% endif %}">
+                            {% if booking.advance_paid %}Yes{% else %}No{% endif %}
+                        </td>
+                        <td class="{% if booking.advance_approved %}status-yes{% else %}status-pending{% endif %}">
+                            {% if booking.advance_approved %}Yes{% else %}Pending{% endif %}
+                        </td>
+                        <td class="{% if booking.full_paid %}status-yes{% else %}status-pending{% endif %}">
+                            {% if booking.full_paid %}Yes{% else %}Pending{% endif %}
+                        </td>
+                        <td class="{% if booking.completed %}status-yes{% else %}status-pending{% endif %}">
+                            {% if booking.completed %}Yes{% else %}Pending{% endif %}
+                        </td>
+                        <td>
+                            {% if not booking.advance_paid %}
+                                <button class="cancel-btn" data-booking-id="{{ booking.id }}">Cancel</button>
+                            {% else %}
+                                <button class="cancel-btn" disabled>Cancel</button>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>You have no bookings yet.</p>
+        {% endif %}
+    </section>
+
+    <!-- Cancel Confirmation Modal -->
+    <div class="modal" id="cancelModal">
+        <div class="modal-content">
+            <h3>Cancel Booking</h3>
+            <p>Are you sure you want to cancel this booking?</p>
+            <div class="modal-buttons">
+                <button class="modal-btn confirm-btn" id="confirmCancel">Yes, Cancel</button>
+                <button class="modal-btn cancel-modal-btn" id="closeModal">No, Keep It</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2025 Dream Events. All rights reserved.</p>
+    </footer>
+
+    <!-- JavaScript for Cancel Functionality -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const modal = document.getElementById('cancelModal');
+            const cancelButtons = document.querySelectorAll('.cancel-btn:not(:disabled)');
+            const confirmCancelBtn = document.getElementById('confirmCancel');
+            const closeModalBtn = document.getElementById('closeModal');
+            
+            let currentBookingId = null;
+            
+            // Open modal when cancel button is clicked
+            cancelButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    currentBookingId = this.getAttribute('data-booking-id');
+                    modal.style.display = 'flex';
+                });
+            });
+            
+            // Close modal when "No" button is clicked
+            closeModalBtn.addEventListener('click', function() {
+                modal.style.display = 'none';
+                currentBookingId = null;
+            });
+            
+            // Handle cancellation when "Yes" button is clicked
+            confirmCancelBtn.addEventListener('click', function() {
+                if (currentBookingId) {
+                    // Send cancellation request to server
+                    fetch(`/cancel-booking/${currentBookingId}/`, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': getCookie('csrftoken'),
+                            'Content-Type': 'application/json',
+                        },
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            alert('Booking cancelled successfully!');
+                            location.reload(); // Reload the page to reflect changes
+                        } else {
+                            alert('Error: ' + data.message);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('An error occurred while cancelling the booking.');
+                    });
+                    
+                    modal.style.display = 'none';
+                }
+            });
+            
+            // Close modal if user clicks outside the modal content
+            window.addEventListener('click', function(event) {
+                if (event.target === modal) {
+                    modal.style.display = 'none';
+                    currentBookingId = null;
+                }
+            });
+            
+            // Function to get CSRF token
+            function getCookie(name) {
+                let cookieValue = null;
+                if (document.cookie && document.cookie !== '') {
+                    const cookies = document.cookie.split(';');
+                    for (let i = 0; i < cookies.length; i++) {
+                        const cookie = cookies[i].trim();
+                        if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                            break;
+                        }
+                    }
+                }
+                return cookieValue;
+            }
+        });
+    </script>
+</body>
+</html>
